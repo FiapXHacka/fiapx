@@ -179,11 +179,11 @@ Cálculos:
 |---|---|---|
 | Worker morre no meio do vídeo | Mensagem sem ack | RabbitMQ reentrega a outro worker; o resultado é idempotente pela chave determinística |
 | Vídeo corrompido | `ffprobe` falha | `INVALID_VIDEO`, sem retry, e-mail ao usuário |
-| Vídeo que derruba o worker sempre (OOM) | Reentregas | `x-delivery-limit=3` → DLQ → `MAX_ATTEMPTS_EXCEEDED` → e-mail |
-| RabbitMQ indisponível | APIs não conseguem publicar | Outbox acumula no Postgres e publica quando o broker volta; a API continua aceitando |
+| Vídeo que derruba o worker sempre (OOM) | Reentregas | `x-delivery-limit=3` (até 4 entregas) → DLQ → `MAX_ATTEMPTS_EXCEEDED` → e-mail |
+| RabbitMQ indisponível | APIs não conseguem publicar | Outbox acumula no Postgres e publica quando o broker volta; a API continua aceitando. `/health/ready` responde `200` com status `Degraded`, então os pods seguem no balanceamento |
 | Postgres indisponível | APIs retornam `503` | Health check `/health/ready` tira o pod do balanceamento; sem perda (o cliente repete) |
 | Redis indisponível | Sem cache/rate limit | Leitura direta do banco; rate limit falha aberto |
-| SMTP indisponível | E-mail não sai | Retry com backoff; a notificação fica `FAILED` e vai para a DLQ; o status na listagem continua correto |
+| SMTP indisponível | E-mail não sai | Retry com backoff; a notificação fica `FAILED`; o status na listagem continua correto |
 | Cliente não confirma o upload | Vídeo em `PENDING_UPLOAD` | Reconciliador marca `EXPIRED` após 1 h; lifecycle remove o objeto |
 | Evento duplicado ou fora de ordem | — | Inbox + máquina de estados monotônica ignoram |
 
