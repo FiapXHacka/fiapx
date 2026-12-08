@@ -254,8 +254,8 @@ services:
       WORK_DIR: /work
       WORKER_CONCURRENCY: "2"
       LOG_LEVEL: info
-    tmpfs:
-      - /work:size=4g,uid=10001,gid=10001
+    volumes:
+      - worker-work:/work
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/health/ready"]
       interval: 10s
@@ -267,3 +267,4 @@ volumes:
   rabbitmq-data:
   redis-data:
   s3-data:
+  worker-work:
