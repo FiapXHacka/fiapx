@@ -147,7 +147,7 @@ flowchart TB
 | video-api | build de `../fiapx-video-api` (profile `apps`) | 8092 |
 | notification-service | build de `../fiapx-notification-service` (profile `apps`) | 8093 |
 | video-processor | build de `../fiapx-video-processor` (profile `apps`) | — |
-| postgres | `postgres:17.12-alpine` (o init cria os 3 bancos, os usuários e as tabelas) | 15432 |
+| postgres | `postgres:17.12-alpine` (o init cria os 3 bancos e os usuários; as tabelas vêm das migrations de cada serviço) | 15432 |
 | rabbitmq | `rabbitmq:4.2.9-management` (topologia via `definitions.json`) | 5672 / 15672 |
 | redis | `redis:7.4.12-alpine` | 6379 |
 | s3 | `rustfs/rustfs:1.0.6`, compatível com S3 (a MinIO deixou de publicar imagens comunitárias) + job `s3-init` (`amazon/aws-cli`) | 9000 / 9001 |
