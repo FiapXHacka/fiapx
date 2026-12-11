@@ -18,8 +18,11 @@ O worker não deve conhecer e-mail nem dados pessoais do usuário.
    - `video.processed` → e-mail "Seu zip está pronto" (opcional, ligado por feature flag `Notifications:NotifyOnSuccess`).
 2. Envio via **SMTP** (MailKit): **Mailpit** no Compose (caixa de entrada visível na demo) e **Amazon SES** (interface SMTP) na AWS.
 3. Idempotência: inbox ([ADR-0007](0007-entrega-confiavel-outbox-inbox.md)) + `UNIQUE(video_id, type)` em `notifications`.
-   Um mesmo evento nunca gera dois e-mails.
-4. Falha no SMTP: retry com backoff exponencial (3 tentativas). Depois disso, a notificação fica `FAILED` e a mensagem vai para a DLQ.
+4. **O e-mail nunca é enviado dentro da transação do consumer.** O handler grava a notificação como `PENDING` junto com a inbox
+   e faz o commit (a mensagem recebe ack). Um passo separado envia e marca `SENT`. Se o envio ficasse na transação, um
+   rollback depois do SMTP aceitar desfaria também o `UNIQUE`, e o retry mandaria o e-mail de novo.
+   Resta uma janela mínima (queda entre o SMTP aceitar e o `SENT`), em que o e-mail pode se repetir.
+5. Falha no SMTP: retry com backoff exponencial (3 tentativas) sobre a linha `PENDING`. Depois disso, a notificação fica `FAILED`.
 
 ## Alternativas consideradas
 
