@@ -254,8 +254,10 @@ services:
       WORK_DIR: /work
       WORKER_CONCURRENCY: "2"
       LOG_LEVEL: info
-    tmpfs:
-      - /work:size=4g,uid=10001,gid=10001
+    # Disk, not tmpfs: a 10-minute video produces ~1.5 GB of frames per slot (ADR-0018), which would
+    # come out of Docker Desktop's RAM. Each job uses and removes its own sub directory.
+    volumes:
+      - worker-work:/work
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/health/ready"]
       interval: 10s
@@ -264,6 +266,7 @@ services:
 
 volumes:
   postgres-data:
+  worker-work:
   rabbitmq-data:
   redis-data:
   s3-data:
