@@ -1,0 +1,23 @@
+# FIAP X — run the 4 services from published images instead of building the sibling repos.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.images.yml --profile apps pull
+#   docker compose -f docker-compose.yml -f docker-compose.images.yml --profile apps up -d
+#
+# FIAPX_REGISTRY and FIAPX_TAG come from .env (defaults: ghcr.io/fiapxhacka and latest).
+
+services:
+  identity-service:
+    build: !reset null
+    image: ${FIAPX_REGISTRY:-ghcr.io/fiapxhacka}/fiapx-identity-service:${FIAPX_TAG:-latest}
+
+  video-api:
+    build: !reset null
+    image: ${FIAPX_REGISTRY:-ghcr.io/fiapxhacka}/fiapx-video-api:${FIAPX_TAG:-latest}
+
+  notification-service:
+    build: !reset null
+    image: ${FIAPX_REGISTRY:-ghcr.io/fiapxhacka}/fiapx-notification-service:${FIAPX_TAG:-latest}
+
+  video-processor:
+    build: !reset null
+    image: ${FIAPX_REGISTRY:-ghcr.io/fiapxhacka}/fiapx-video-processor:${FIAPX_TAG:-latest}
