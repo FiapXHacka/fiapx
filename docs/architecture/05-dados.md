@@ -16,6 +16,7 @@ stateDiagram-v2
     UPLOADED --> FAILED: video.processing-failed / timeout
     PROCESSING --> COMPLETED: video.processed
     PROCESSING --> FAILED: video.processing-failed / timeout
+    FAILED --> COMPLETED: video.processed (só se errorCode = PROCESSING_TIMEOUT)
     COMPLETED --> [*]
     FAILED --> [*]
     EXPIRED --> [*]
@@ -23,7 +24,9 @@ stateDiagram-v2
 
 Regras:
 - Transições não listadas são **ignoradas** (log `info`), nunca lançam erro ao consumidor. É isso que garante a idempotência e a tolerância a eventos fora de ordem.
-- `COMPLETED`, `FAILED` e `EXPIRED` são terminais. Reprocessar é uma evolução (um novo vídeo com o mesmo arquivo).
+- `PROCESSING` recebe um novo `video.processing-started` a cada reentrega: o status não muda, mas `processing_started_at` é renovado.
+- `FAILED → COMPLETED` só vale para `PROCESSING_TIMEOUT` (o reconciliador desistiu, mas o zip ficou pronto) e limpa `error_code` e `error_message`.
+- Fora essa exceção, `COMPLETED`, `FAILED` e `EXPIRED` são terminais. Reprocessar é uma evolução (um novo vídeo com o mesmo arquivo).
 
 ## 5.2 Modelo relacional
 

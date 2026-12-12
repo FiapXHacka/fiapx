@@ -87,13 +87,13 @@ sequenceDiagram
     else primeira vez
         W--)MQ: video.processing-started
         MQ--)API: processing-started → status PROCESSING
-        W->>S3: GET original → /work/{videoId}
+        W->>S3: GET original → /work/{videoId}-*
         W->>W: ffprobe (formato, duração ≤ 10 min)
         W->>W: ffmpeg -vf fps=1 → frame_0001.png…
         W->>S3: multipart PUT frames.zip (streaming)
         W--)MQ: video.processed {frameCount, resultKey} (confirm)
         W->>MQ: ack video.uploaded
-        W->>W: rm -rf /work/{videoId}
+        W->>W: rm -rf /work/{videoId}-*
     end
     MQ--)API: video.processed
     API->>API: inbox + transição PROCESSING→COMPLETED + invalida o cache
@@ -119,11 +119,11 @@ sequenceDiagram
         W--)MQ: video.processing-failed {errorCode}
         W->>MQ: ack (não reprocessa)
     else erro transitório (S3 ou broker fora)
-        W->>W: retry em processo 1 s, 4 s, 16 s
+        W->>W: retry da operação com backoff (até ~6 min)
         W->>MQ: reject(requeue=false)
         MQ->>DLQ: dead-letter via DLX
     else worker cai no meio (OOM)
-        Note over MQ: reentrega conta tentativa, na 3ª (x-delivery-limit) vai para a DLX
+        Note over MQ: após 3 reentregas (x-delivery-limit) vai para a DLX
         MQ->>DLQ: dead-letter
         DLQ->>W: consumidor da DLQ
         W--)MQ: video.processing-failed {MAX_ATTEMPTS_EXCEEDED}
@@ -177,7 +177,7 @@ sequenceDiagram
     participant MQ as RabbitMQ
     J->>DB: PENDING_UPLOAD há > 1 h
     J->>DB: → EXPIRED
-    J->>DB: UPLOADED ou PROCESSING há > 30 min
+    J->>DB: PROCESSING há > 45 min desde o último started, ou UPLOADED há > 6 h
     J->>DB: → FAILED (PROCESSING_TIMEOUT) + outbox video.processing-failed
     DB--)MQ: relay → notification-service envia e-mail
 ```

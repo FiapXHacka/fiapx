@@ -8,6 +8,9 @@ CREATE ROLE identity_svc     LOGIN PASSWORD :identity_pwd;
 CREATE ROLE video_svc        LOGIN PASSWORD :video_pwd;
 CREATE ROLE notification_svc LOGIN PASSWORD :notification_pwd;
 
+-- O master do RDS não é superuser: no PostgreSQL 16+, CREATE DATABASE ... OWNER exige poder fazer SET ROLE para o dono.
+GRANT identity_svc, video_svc, notification_svc TO CURRENT_USER;
+
 CREATE DATABASE identity_db     OWNER identity_svc;
 CREATE DATABASE video_db        OWNER video_svc;
 CREATE DATABASE notification_db OWNER notification_svc;
