@@ -64,7 +64,7 @@ services:
 
   # S3-compatible storage. MinIO no longer publishes community images, so RustFS (Apache-2.0) stands in for S3 locally.
   s3:
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
       RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
