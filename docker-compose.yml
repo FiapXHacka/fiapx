@@ -85,7 +85,7 @@ services:
 
   # One-shot job: bucket, CORS (browser/Postman PUT and GET with presigned URLs) and lifecycle (ADR-0008).
   s3-init:
-    image: amazon/aws-cli:2.42.1
+    image: amazon/aws-cli:2.44.1
     depends_on:
       s3:
         condition: service_healthy
