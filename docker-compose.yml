@@ -2,6 +2,7 @@
 #
 #   docker compose up -d --wait                 # infrastructure only
 #   docker compose --profile apps up -d --build # + the 4 services, built from the sibling repos
+#   (or from published images: see docker-compose.images.yml)
 #
 # Credentials come from .env (copy .env.example). They are local-only dummies.
 

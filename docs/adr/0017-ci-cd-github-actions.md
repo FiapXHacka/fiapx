@@ -20,14 +20,25 @@ Sete repositórios ([ADR-0004](0004-repositorios-por-responsabilidade.md)): quat
 
 | Repositório | Workflow | Gatilho | Etapas |
 |---|---|---|---|
-| serviços .NET | `ci.yml` | PR e push na `main` | restore → Sonar begin → build → testes + cobertura → Sonar end → build da imagem → Trivy |
-| `fiapx-video-processor` | `ci.yml` | PR e push na `main` | vet + golangci-lint → testes `-race` + cobertura → Sonar → build da imagem → Trivy |
+| serviços .NET | `ci.yml` | PR e push na `main` | restore → Sonar begin → build → testes + cobertura → Sonar end → build da imagem → Trivy → push no GHCR (só na `main`) |
+| `fiapx-video-processor` | `ci.yml` | PR e push na `main` | vet + golangci-lint → testes `-race` + cobertura → Sonar → build da imagem → Trivy → push no GHCR (só na `main`) |
 | os 4 serviços | `deploy.yml` | CI verde na `main` | push da imagem no ECR (tag = SHA) → `kubectl apply -k k8s/overlays/aws` |
 | `fiapx-infra-k8s`, `fiapx-infra-db` | `terraform.yml` | PR / push na `main` | fmt + validate + tflint → `plan` comentado no PR → `apply` na `main` com *environment* `aws` (aprovação manual) |
-| `fiapx` | `e2e.yml` | PR, push na `main` e manual | `docker compose up --wait` (imagens `latest` do ECR/GHCR) → teste ponta a ponta |
+| `fiapx` | `e2e.yml` | PR, push na `main` e manual | `docker compose up --wait` (imagens `latest` do GHCR) → teste ponta a ponta |
 
 - **Credenciais AWS via OIDC** (`aws-actions/configure-aws-credentials` + role IAM), sem *access keys* nos secrets.
-- Imagens com tag do SHA do commit, multi-stage, usuário não-root e scan com Trivy (falha em `CRITICAL`).
+- Imagens multi-stage, usuário não-root e scan com Trivy (falha em `CRITICAL`).
+
+### Registries e tags
+
+| Registry | Quem publica | Tags | Uso |
+|---|---|---|---|
+| ECR | `deploy.yml` | SHA do commit | Deploy no EKS |
+| GHCR (`ghcr.io/fiapxhacka`) | `ci.yml`, só no push na `main` | `sha-<commit>` e `latest` | Ambiente local (`docker-compose.images.yml`) e E2E |
+
+- O `latest` existe só para uso local e E2E. O EKS usa sempre o SHA, para o deploy ser rastreável até o commit.
+- O `latest` fica só no GHCR porque os repositórios do ECR têm tags imutáveis: não daria para sobrescrevê-lo a cada merge.
+- O push no GHCR usa o `GITHUB_TOKEN` com `packages: write`, sem secret novo e sem depender da AWS.
 
 ## Alternativas consideradas
 

@@ -74,6 +74,24 @@ docker compose --profile apps up -d --build  # infraestrutura + os 4 serviços
 docker compose down -v                       # derruba e apaga os volumes
 ```
 
+#### Alternativa: subir os serviços a partir das imagens publicadas
+
+Para rodar a plataforma sem clonar os 4 repositórios de serviço, use o override `docker-compose.images.yml`.
+Ele troca o `build` de cada serviço pela imagem publicada no GHCR:
+
+```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.images.yml   # no PowerShell: $env:COMPOSE_FILE="docker-compose.yml;docker-compose.images.yml"
+docker compose --profile apps pull
+docker compose --profile apps up -d
+```
+
+O registry e a tag vêm do `.env` (`FIAPX_REGISTRY`, padrão `ghcr.io/fiapxhacka`, e `FIAPX_TAG`, padrão `latest`).
+As imagens são publicadas no GHCR pelo `ci.yml` de cada serviço, a cada merge na `main`, com as tags `latest` e
+`sha-<commit>` ([ADR-0017](docs/adr/0017-ci-cd-github-actions.md)). Cada repositório tem os próprios commits, então use
+`sha-<commit>` para um serviço por vez: `FIAPX_TAG=sha-<commit> docker compose up -d --no-deps video-api`.
+Se os pacotes forem privados,
+faça antes `docker login ghcr.io` com um token que tenha `read:packages`. Requer Docker Compose 2.24 ou mais novo.
+
 Na primeira subida, o Postgres cria só os bancos e um usuário por serviço (`docs/database/00-create-databases.sql`).
 Cada usuário é dono do seu banco. As tabelas são criadas pelos próprios serviços, que aplicam as migrations do EF Core
 ao iniciar (`Database__MigrateOnStartup=true`). As migrations são a única fonte do schema.
