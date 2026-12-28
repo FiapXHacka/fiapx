@@ -1,0 +1,96 @@
+name: E2E
+
+# The whole platform on docker compose, driven by the Postman collection in e2e/ (fiapx#3, ADR-0016).
+# The four services are built from their repositories: main by default, any branch or SHA on a manual run.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      identity_ref:
+        description: fiapx-identity-service ref
+        default: main
+      video_api_ref:
+        description: fiapx-video-api ref
+        default: main
+      notification_ref:
+        description: fiapx-notification-service ref
+        default: main
+      processor_ref:
+        description: fiapx-video-processor ref
+        default: main
+
+permissions: {}
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  e2e:
+    name: E2E (compose + Newman)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      # docker-compose.yml builds ../fiapx-<service>: the repositories are checked out side by side.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: fiapx
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FiapXHacka/fiapx-identity-service
+          ref: ${{ inputs.identity_ref || 'main' }}
+          path: fiapx-identity-service
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FiapXHacka/fiapx-video-api
+          ref: ${{ inputs.video_api_ref || 'main' }}
+          path: fiapx-video-api
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FiapXHacka/fiapx-notification-service
+          ref: ${{ inputs.notification_ref || 'main' }}
+          path: fiapx-notification-service
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FiapXHacka/fiapx-video-processor
+          ref: ${{ inputs.processor_ref || 'main' }}
+          path: fiapx-video-processor
+          persist-credentials: false
+
+      - name: Start the platform
+        working-directory: fiapx
+        run: |
+          cp .env.example .env
+          docker compose --profile apps up -d --build --wait --wait-timeout 300
+
+      - name: Run the E2E collection
+        working-directory: fiapx
+        run: e2e/run.sh
+
+      - name: Service logs
+        if: failure()
+        working-directory: fiapx
+        run: docker compose --profile apps logs --no-color --timestamps > compose.log 2>&1 || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-results
+          path: |
+            fiapx/e2e/results/
+            fiapx/compose.log
+          if-no-files-found: ignore
+
+      - name: Stop the platform
+        if: always()
+        working-directory: fiapx
+        run: docker compose --profile apps down -v

@@ -117,6 +117,32 @@ As portas podem ser trocadas no `.env` se alguma já estiver ocupada na sua máq
 > **S3 local:** a MinIO deixou de publicar imagens da edição comunitária, por isso o ambiente local usa o
 > [RustFS](https://github.com/rustfs/rustfs), que é compatível com a API do S3. Para os serviços, a diferença é só o endpoint.
 
+### 4. Testes E2E
+
+A coleção [`e2e/fiapx.postman_collection.json`](e2e/fiapx.postman_collection.json) percorre a plataforma inteira pelo
+gateway. Ela serve tanto de teste automatizado quanto de roteiro da demo, e tem três cenários:
+
+1. **Fluxo principal:** registrar → login → criar vídeo → `PUT` na URL pré-assinada → `upload-complete` → polling até
+   `COMPLETED` → listar → baixar o zip.
+2. **Arquivo inválido:** um arquivo que não é vídeo termina em `FAILED` (`INVALID_VIDEO`), o e-mail de falha chega ao
+   Mailpit e o download é recusado.
+3. **Carga leve:** 10 vídeos enviados em sequência pelo mesmo usuário; todos chegam a `COMPLETED`.
+
+Com o ambiente no ar (passo 2, com `--profile apps`):
+
+```bash
+e2e/run.sh                                  # os três cenários (Newman via npx; precisa de Node)
+e2e/run.sh --folder "1. Fluxo principal"    # um cenário só
+```
+
+O script lê as portas do `.env`, espera o `/health/ready` dos serviços e grava um relatório JUnit em `e2e/results/`.
+Para a demo, importe a coleção no Postman e aponte `sampleFile` para `e2e/fixtures/sample.mp4`.
+
+O workflow [`e2e.yml`](.github/workflows/e2e.yml) roda a coleção em todo PR, em todo push na `main` e sob demanda. Ele
+faz checkout dos quatro serviços ao lado deste repositório e sobe o compose com build. No disparo manual, dá para
+escolher a branch ou o SHA de cada serviço. A coleção é gerada por `e2e/build_collection.py`: edite o script e rode
+`python3 e2e/build_collection.py`, em vez de editar o JSON.
+
 ## Como o time trabalha
 
 - Backlog no [GitHub Project da organização](https://github.com/orgs/FiapXHacka/projects). As issues ficam no repositório onde o código muda.
