@@ -15,7 +15,7 @@ x-otel: &otel
 services:
   # ---------------------------------------------------------------- infrastructure
   postgres:
-    image: postgres:17.12-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
