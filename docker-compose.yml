@@ -167,6 +167,9 @@ services:
       Auth__Audience: fiapx-api
       Auth__MetadataAddress: http://identity-service:8080/.well-known/openid-configuration
       Auth__RequireHttpsMetadata: "false"
+      # Local only: an RSA key generated at startup (AWS mounts a PEM, Auth__SigningKeyPath). Tokens stop being valid
+      # when the container restarts, so log in again after that.
+      Auth__GenerateSigningKey: "true"
       Database__MigrateOnStartup: "true"
     ports:
       - "${IDENTITY_PORT:-8091}:8080"
