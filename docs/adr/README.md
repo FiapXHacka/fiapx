@@ -34,6 +34,7 @@ Se uma decisão mudar, cria-se um ADR novo que **substitui** o anterior (e o ant
 | [0016](0016-estrategia-de-testes-e-sonarcloud.md) | Estratégia de testes e quality gate no SonarCloud | Aceito |
 | [0017](0017-ci-cd-github-actions.md) | CI/CD com GitHub Actions | Proposto |
 | [0018](0018-regras-de-processamento-de-video.md) | Regras e limites do processamento de vídeo | Proposto |
+| [0019](0019-segredos-com-external-secrets.md) | Segredos do Secrets Manager entregues pelo External Secrets Operator | Proposto |
 
 ## Template
 
