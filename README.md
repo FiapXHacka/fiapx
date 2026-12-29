@@ -49,6 +49,7 @@ flowchart LR
 | [Contratos (AsyncAPI)](docs/contracts/asyncapi.yaml) | Fonte da verdade dos eventos |
 | [Scripts de banco](docs/database/) | Criação dos bancos, usuários e tabelas |
 | [SonarCloud](docs/sonarcloud.md) | Configuração da análise e quality gate |
+| [Roteiro da apresentação](docs/apresentacao/roteiro.md) | Blocos e tempos do vídeo de 10 min, sequência da demo |
 
 ## Ambiente local
 
