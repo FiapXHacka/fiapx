@@ -164,9 +164,19 @@ pm.test('o vídeo aparece na lista como COMPLETED', () => {
 """,
         ),
         request(
-            "1 | baixar o zip", "GET", "{{baseUrl}}/videos/{{videoId}}/download",
+            "1 | pedir o download", "GET", "{{baseUrl}}/videos/{{videoId}}/download", follow_redirects=False,
             test="""
-// Newman follows the 302 to the presigned GET: the body is the zip itself.
+pm.test('302 para a URL pré-assinada do zip', () => {
+    pm.response.to.have.status(302);
+    pm.expect(pm.response.headers.get('Location')).to.match(/^https?:\\/\\//);
+});
+pm.collectionVariables.set('downloadUrl', pm.response.headers.get('Location'));
+""",
+        ),
+        request(
+            "1 | baixar o zip (URL pré-assinada)", "GET", "{{downloadUrl}}", auth=False,
+            test="""
+// Like a browser: the bearer token stays with the API (S3 refuses a request with two auth mechanisms).
 pm.test('200 com um arquivo zip', () => {
     pm.response.to.have.status(200);
     const bytes = pm.response.stream;

@@ -247,20 +247,18 @@
           }
         },
         {
-          "name": "1 | baixar o zip",
+          "name": "1 | pedir o download",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Newman follows the 302 to the presigned GET: the body is the zip itself.",
-                  "pm.test('200 com um arquivo zip', () => {",
-                  "    pm.response.to.have.status(200);",
-                  "    const bytes = pm.response.stream;",
-                  "    pm.expect(bytes.length).to.be.above(22);",
-                  "    pm.expect(String.fromCharCode(bytes[0], bytes[1])).to.eql('PK');",
-                  "});"
+                  "pm.test('302 para a URL pré-assinada do zip', () => {",
+                  "    pm.response.to.have.status(302);",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(/^https?:\\/\\//);",
+                  "});",
+                  "pm.collectionVariables.set('downloadUrl', pm.response.headers.get('Location'));"
                 ]
               }
             }
@@ -274,6 +272,34 @@
               }
             ],
             "url": "{{baseUrl}}/videos/{{videoId}}/download"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "1 | baixar o zip (URL pré-assinada)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Like a browser: the bearer token stays with the API (S3 refuses a request with two auth mechanisms).",
+                  "pm.test('200 com um arquivo zip', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const bytes = pm.response.stream;",
+                  "    pm.expect(bytes.length).to.be.above(22);",
+                  "    pm.expect(String.fromCharCode(bytes[0], bytes[1])).to.eql('PK');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{downloadUrl}}"
           }
         }
       ]
