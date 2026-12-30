@@ -17,7 +17,7 @@ Na fase 4 adotamos banco por serviço (ADR-012 do Torque-OS) e PostgreSQL no RDS
   `identity_db`, `video_db`, `notification_db`. O `video-processor` não tem banco.
 - **As migrations do EF Core são a única fonte da verdade do schema.** `db/schema.sql` de cada serviço é gerado com `dotnet ef migrations script --idempotent`, e o CI falha se o modelo tiver mudanças sem migration ou se o script estiver desatualizado. As cópias em [`docs/database/`](../database/) são esses mesmos scripts, para a entrega.
 - O script que cria **bancos e usuários** (`00-create-databases.sql`) é o único aplicado fora dos serviços: no init do Postgres do Compose e pelo `fiapx-infra-db` na AWS.
-- **Aplicação das migrations:** `Database:MigrateOnStartup=true` no Compose (o EF Core 9+ usa um lock de migração, então réplicas subindo juntas não conflitam). No EKS, um `Job` de migração roda antes do rollout, e os pods sobem com `MigrateOnStartup=false`.
+- **Aplicação das migrations:** `Database:MigrateOnStartup=true` no Compose e no EKS. Cada serviço envolve a execução num *advisory lock* de sessão do PostgreSQL (`MigrationLock`), então réplicas subindo juntas aplicam cada migration uma única vez. O lock nativo do EF Core/Npgsql não basta: ele é liberado a cada commit, entre uma migration e outra. Com isso, não há `Job` de migração separado.
 - Chaves primárias `uuid` (v7, ordenável por tempo), geradas na aplicação. Timestamps em `timestamptz` UTC.
 
 ## Alternativas consideradas

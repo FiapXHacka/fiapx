@@ -17,14 +17,17 @@ As APIs, por outro lado, têm carga proporcional a requisições, e para elas CP
 | `video-processor` | **KEDA `ScaledObject`** com o scaler `rabbitmq` (modo `QueueLength`) | `queueLength: 2`, `minReplicaCount: 1` (0 fora da demo), `maxReplicaCount: 10`, `cooldownPeriod: 120` |
 | `video-api`, `identity-service` | **HPA** por CPU | 2–6 réplicas, alvo de 70% de CPU |
 | `notification-service` | Réplica fixa (2) | Volume baixo |
-| Nós | Cluster Autoscaler / Karpenter no node group `processing` | 1–4 nós |
+| Nós | Cluster Autoscaler (IRSA, descoberta dos node groups por tag) | `general` e `processing`: 1–4 nós cada |
 
 Concorrência **dentro** do worker: `WORKER_CONCURRENCY` (padrão 2) goroutines por pod, cada uma com seu canal e prefetch 1.
 O ffmpeg roda com `-threads` limitado para que `concurrency × threads ≈ vCPU do pod`.
 
-Recursos do pod do worker: `requests: cpu 1, memory 512Mi, ephemeral-storage 4Gi`; `limits: cpu 2, memory 1Gi, ephemeral-storage 8Gi`.
+Recursos do pod do worker: `requests: cpu 1, memory 512Mi, ephemeral-storage 8Gi`; `limits: cpu 2, memory 1Gi, ephemeral-storage 16Gi`
+(dois vídeos por pod, cada um com o original de até 500 MB e os frames). O pod tem `nodeSelector` e *toleration* para o
+node group `processing` (taint `workload=processing:NoSchedule`).
 
-`PodDisruptionBudget` e `terminationGracePeriodSeconds: 1620` (27 min) no worker: no SIGTERM, ele para de consumir e
+`PodDisruptionBudget` com `maxUnavailable: 1` (com `minAvailable: 1` e uma réplica só, nenhum nó poderia ser drenado) e
+`terminationGracePeriodSeconds: 1620` (27 min) no worker: no SIGTERM, ele para de consumir e
 **termina o vídeo atual**. O valor cobre a entrega mais longa possível (`JOB_TIMEOUT` de 25 min, ver o *Orçamento de tempo* do
 [ADR-0007](0007-entrega-confiavel-outbox-inbox.md)), porque toda interrupção gasta uma entrega do `x-delivery-limit`. Com um
 prazo menor, scale-in e rollouts levariam vídeos longos e saudáveis a `MAX_ATTEMPTS_EXCEEDED`.

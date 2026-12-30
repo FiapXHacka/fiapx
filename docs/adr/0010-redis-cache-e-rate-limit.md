@@ -15,9 +15,11 @@ são alvos naturais de abuso.
 
 **Redis 7** (container no cluster e no Compose) com dois usos:
 
-1. **Cache-aside da listagem:** chave `videos:user:{userId}:page:{n}`, TTL 30 s.
-   **Invalidação** sempre que a `video-api` muda o status de um vídeo daquele usuário, depois do commit
-   (delete da chave por padrão `videos:user:{userId}:*` via conjunto de índice).
+1. **Cache-aside da listagem:** cada página fica numa chave que inclui a **geração** do usuário
+   (`videos:user:{userId}:gen`), com TTL de 30 s.
+   **Invalidação** sempre que a `video-api` grava um vídeo daquele usuário, depois do commit: um `INCR` na geração. As
+   páginas antigas não são mais lidas e expiram pelo TTL. Isso dispensa o `SCAN`/conjunto de índice e evita a corrida
+   do "apagar": uma leitura feita antes do commit grava a página na geração antiga, que ninguém mais lê.
 2. **Rate limiting** (janela fixa) em `POST /auth/login` (5/min por IP+e-mail) e `POST /videos` (30/min por usuário).
 
 O Redis é **descartável**: se estiver fora do ar, a API lê direto do Postgres e o rate limit falha aberto

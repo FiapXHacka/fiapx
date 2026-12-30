@@ -8,15 +8,15 @@ e o ambiente local completo. O código de cada serviço fica no repositório del
 
 ## Repositórios
 
-| Repositório | Responsabilidade | Stack |
-|---|---|---|
-| **`fiapx`** (este) | Arquitetura, ADRs, contratos, docker-compose da plataforma, E2E | Markdown, Mermaid, AsyncAPI |
-| [`fiapx-identity-service`](https://github.com/FiapXHacka/fiapx-identity-service) | Cadastro, login, JWT RS256 / JWKS | .NET 10 |
-| [`fiapx-video-api`](https://github.com/FiapXHacka/fiapx-video-api) | Ciclo de vida do vídeo, URLs pré-assinadas, status | .NET 10 |
-| [`fiapx-video-processor`](https://github.com/FiapXHacka/fiapx-video-processor) | Extração de frames (ffmpeg) e zip | Go |
-| [`fiapx-notification-service`](https://github.com/FiapXHacka/fiapx-notification-service) | E-mail em falha/sucesso | .NET 10 |
-| [`fiapx-infra-k8s`](https://github.com/FiapXHacka/fiapx-infra-k8s) | VPC, EKS, ECR, API Gateway, RabbitMQ, Redis, KEDA, observabilidade | Terraform, Helm |
-| [`fiapx-infra-db`](https://github.com/FiapXHacka/fiapx-infra-db) | RDS PostgreSQL, S3 | Terraform |
+| Repositório | Responsabilidade | Stack | SonarCloud |
+|---|---|---|---|
+| **`fiapx`** (este) | Arquitetura, ADRs, contratos, docker-compose da plataforma, E2E | Markdown, Mermaid, AsyncAPI | — |
+| [`fiapx-identity-service`](https://github.com/FiapXHacka/fiapx-identity-service) | Cadastro, login, JWT RS256 / JWKS | .NET 10 | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-identity-service) |
+| [`fiapx-video-api`](https://github.com/FiapXHacka/fiapx-video-api) | Ciclo de vida do vídeo, URLs pré-assinadas, status | .NET 10 | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-video-api) |
+| [`fiapx-video-processor`](https://github.com/FiapXHacka/fiapx-video-processor) | Extração de frames (ffmpeg) e zip | Go | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-video-processor) |
+| [`fiapx-notification-service`](https://github.com/FiapXHacka/fiapx-notification-service) | E-mail em falha/sucesso | .NET 10 | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-notification-service) |
+| [`fiapx-infra-k8s`](https://github.com/FiapXHacka/fiapx-infra-k8s) | VPC, EKS, ECR, API Gateway, RabbitMQ, Redis, KEDA, observabilidade | Terraform, Helm | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-infra-k8s) |
+| [`fiapx-infra-db`](https://github.com/FiapXHacka/fiapx-infra-db) | RDS PostgreSQL, S3 | Terraform | [quality gate](https://sonarcloud.io/summary/new_code?id=FiapXHacka_fiapx-infra-db) |
 
 ## Visão geral
 
@@ -45,9 +45,9 @@ flowchart LR
 | [3. Fluxos](docs/architecture/03-fluxos.md) | Sequências: cadastro/login, upload, processamento, falha/DLQ, status/download, reconciliação, pico |
 | [4. Mensageria](docs/architecture/04-mensageria.md) | Topologia RabbitMQ, catálogo de eventos, regras de consumo |
 | [5. Dados](docs/architecture/05-dados.md) | Máquina de estados, modelo relacional, S3, Redis |
-| [ADRs](docs/adr/README.md) | 18 decisões de arquitetura |
+| [ADRs](docs/adr/README.md) | 19 decisões de arquitetura |
 | [Contratos (AsyncAPI)](docs/contracts/asyncapi.yaml) | Fonte da verdade dos eventos |
-| [Scripts de banco](docs/database/) | Criação dos bancos, usuários e tabelas |
+| [Scripts de banco](docs/database/) | Criação dos bancos, usuários e tabelas (cópias geradas pelas migrations; atualize com `docs/database/sync.sh`) |
 | [SonarCloud](docs/sonarcloud.md) | Configuração da análise e quality gate |
 
 ## Ambiente local
@@ -125,7 +125,7 @@ As portas podem ser trocadas no `.env` se alguma já estiver ocupada na sua máq
 
 ## Entregáveis do hackathon
 
-- [ ] Documentação da arquitetura (este repositório)
-- [ ] Scripts de criação do banco e dos demais recursos (`docs/database/`, `fiapx-infra-*`)
-- [ ] Links dos repositórios no GitHub
+- [x] Documentação da arquitetura (este repositório)
+- [x] Scripts de criação do banco e dos demais recursos (`docs/database/`, `fiapx-infra-*`)
+- [x] Links dos repositórios no GitHub (e do SonarCloud, na tabela de repositórios)
 - [ ] Vídeo de até 10 minutos: documentação, arquitetura e projeto funcionando

@@ -111,7 +111,7 @@ Uploads multipart incompletos são abortados após 1 dia (regra de lifecycle).
 
 | Chave | Valor | TTL | Invalidação |
 |---|---|---|---|
-| `videos:user:{userId}:page:{n}:{statusFilter}` | JSON da página | 30 s | mudança de status de qualquer vídeo do usuário |
-| `videos:user:{userId}:keys` | set com as chaves acima | 30 s | junto com as chaves |
-| `rl:login:{ip}:{emailHash}` | contador | 60 s | — |
-| `rl:videos:{userId}` | contador | 60 s | — |
+| `videos:user:{userId}:gen` | geração do cache do usuário (contador) | 1 h | `INCR` depois do commit de qualquer escrita de vídeo do usuário |
+| `videos:user:{userId}:g{gen}:page:{n}:size:{s}:status:{filtro}` | JSON da página | 30 s | nenhuma: a geração nova não lê mais a chave, que expira pelo TTL |
+| `ratelimit:create-video:{userId}:{janela}` | contador (janela fixa, script Lua atômico) | a janela + 1 s (61 s) | — |
+| `ratelimit:login:{ip}:{emailHash}:{janela}` | contador (planejado no identity#5) | a janela (60 s) | — |
