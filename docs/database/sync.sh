@@ -17,7 +17,7 @@ sync() {
     echo "\\connect ${db}"
     echo
     # dotnet ef writes a UTF-8 BOM: drop it so it does not land in the middle of this file.
-    curl -fsSL "https://raw.githubusercontent.com/FiapXHacka/${repo}/${REF}/db/schema.sql" | sed '1s/^\xEF\xBB\xBF//'
+    curl --proto '=https' --tlsv1.2 -fsSL "https://raw.githubusercontent.com/FiapXHacka/${repo}/${REF}/db/schema.sql" | sed '1s/^\xEF\xBB\xBF//'
   } > "${file}.tmp"
   mv "${file}.tmp" "$file"
   echo "updated $file from ${repo}@${REF}"
