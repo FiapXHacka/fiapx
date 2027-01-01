@@ -157,12 +157,16 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
     environment:
       <<: *otel
       OTEL_SERVICE_NAME: identity-service
       ConnectionStrings__Postgres: Host=postgres;Database=identity_db;Username=identity_svc;Password=${IDENTITY_DB_PASSWORD}
+      ConnectionStrings__Redis: redis:6379
       RabbitMq__Uri: amqp://identity_svc:${RABBITMQ_IDENTITY_PASSWORD}@rabbitmq:5672/
       RabbitMq__ClientName: identity-service
+      # Login limit per client IP (ADR-0010): the IP is the last X-Forwarded-For entry, appended by Traefik.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       Auth__Issuer: http://localhost:${GATEWAY_PORT:-8080}
       Auth__Audience: fiapx-api
       Auth__MetadataAddress: http://identity-service:8080/.well-known/openid-configuration
